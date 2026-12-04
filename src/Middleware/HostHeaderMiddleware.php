@@ -27,6 +27,8 @@ class HostHeaderMiddleware implements MiddlewareInterface
      *
      * @param \Psr\Http\Message\ServerRequestInterface $request The request.
      * @param \Psr\Http\Server\RequestHandlerInterface $handler The request handler.
+     * @throws \Cake\Http\Exception\InternalErrorException When App.fullBaseUrl is not configured.
+     * @throws \Cake\Http\Exception\BadRequestException When the request's Host header is invalid.
      * @return \Psr\Http\Message\ResponseInterface A response.
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
