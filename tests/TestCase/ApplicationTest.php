@@ -17,9 +17,9 @@ declare(strict_types=1);
 namespace App\Test\TestCase;
 
 use App\Application;
-use App\Middleware\HostHeaderMiddleware;
 use Cake\Core\Configure;
 use Cake\Error\Middleware\ErrorHandlerMiddleware;
+use Cake\Http\Middleware\HostHeaderMiddleware;
 use Cake\Http\MiddlewareQueue;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
@@ -84,5 +84,24 @@ class ApplicationTest extends TestCase
         $this->assertInstanceOf(AssetMiddleware::class, $middleware->current());
         $middleware->seek(3);
         $this->assertInstanceOf(RoutingMiddleware::class, $middleware->current());
+    }
+
+    public function testTrustedHostIsAccepted(): void
+    {
+        Configure::write('App.trustedHostPatterns', ['^app\.example$']);
+
+        $this->get('http://app.example/');
+
+        $this->assertResponseOk();
+    }
+
+    public function testUntrustedHostIsRejectedInDebugMode(): void
+    {
+        Configure::write('debug', true);
+        Configure::write('App.trustedHostPatterns', ['^app\.example$']);
+
+        $this->get('http://other.example/');
+
+        $this->assertResponseCode(400);
     }
 }

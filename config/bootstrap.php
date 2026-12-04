@@ -153,32 +153,22 @@ if (PHP_SAPI === 'cli') {
 }
 
 /*
- * Set the full base URL for the application.
- *
- * SECURITY: In production, App.fullBaseUrl MUST be explicitly configured to prevent
- * Host Header Injection attacks. The HostHeaderMiddleware enforces this requirement
- * and validates incoming Host headers against the configured value.
- *
- * Set APP_FULL_BASE_URL in your environment variables or configure App.fullBaseUrl
- * in config/app.php or config/app_local.php
- *
- * Example: APP_FULL_BASE_URL=https://example.com
+ * Set the base URL for absolute links. Configure a canonical URL in production.
+ * HostHeaderMiddleware uses the configured App.fullBaseUrl as its fallback
+ * when App.trustedHostPatterns is empty.
  */
 $fullBaseUrl = Configure::read('App.fullBaseUrl');
-if (!$fullBaseUrl) {
-    /*
-     * Development mode fallback: Use HTTP_HOST for convenience.
-     * WARNING: This is ONLY safe in development. In production, the
-     * HostHeaderMiddleware will reject requests when fullBaseUrl is not configured.
-     */
-    if (Configure::read('debug')) {
-        $httpHost = env('HTTP_HOST');
-        if ($httpHost) {
-            $scheme = env('HTTPS') || env('HTTP_X_FORWARDED_PROTO') === 'https' ? 'https' : 'http';
-            $fullBaseUrl = $scheme . '://' . $httpHost;
+if (!$fullBaseUrl && Configure::read('debug')) {
+    $httpHost = env('HTTP_HOST');
+    if ($httpHost) {
+        // Allow custom development hostnames when no allowlist is configured.
+        if (Configure::read('App.trustedHostPatterns') === []) {
+            Configure::write('App.trustedHostPatterns', ['*']);
         }
-        unset($httpHost, $scheme);
+        $scheme = env('HTTPS') || env('HTTP_X_FORWARDED_PROTO') === 'https' ? 'https' : 'http';
+        $fullBaseUrl = $scheme . '://' . $httpHost;
     }
+    unset($httpHost, $scheme);
 }
 if ($fullBaseUrl) {
     Router::fullBaseUrl($fullBaseUrl);
