@@ -25,8 +25,7 @@ In case you want to use a custom app dir name (e.g. `/myapp/`):
 composer create-project --prefer-dist cakephp/app myapp
 ```
 
-You can now either use your machine's webserver to view the default home page, or start
-up the built-in webserver with:
+Use your local webserver to view the welcome page, or start the built-in webserver:
 
 ```bash
 bin/cake server -p 8765
@@ -50,6 +49,12 @@ automated upgrades, so you have to do any updates manually.
 Read and edit the environment specific `config/app_local.php` and set up the
 `'Datasources'` and any other configuration relevant for your application.
 Other environment agnostic settings can be changed in `config/app.php`.
+
+In production, set `DEBUG=false` and set `APP_FULL_BASE_URL` to the canonical URL, for example `https://example.com`.
+The framework's host middleware trusts that hostname by default. To serve multiple hostnames,
+set `App.trustedHostPatterns` to the complete list of trusted hosts using anchored regular expressions
+without delimiters. In debug mode, the skeleton allows any nonempty request hostname by default
+when neither a canonical URL nor a host allowlist is configured.
 
 ## Layout
 
