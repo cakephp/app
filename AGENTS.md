@@ -78,14 +78,20 @@ public function view(string $id): void
 
 ## Services and dependency injection
 
-- Declare dependencies in constructors or controller action parameters. CakePHP 6's default
-  container autowires concrete class-typed dependencies. Use `Application::services()` to bind
-  interfaces to implementations and supply arguments such as configuration values that the container
-  cannot infer.
+- Declare dependencies in constructors or controller action parameters. CakePHP 6's built-in
+  `Cake\Container\Container` autowires concrete services by default when it can resolve their
+  dependencies from type hints.
+  [CakePHP 6 container](https://github.com/cakephp/cakephp/blob/6.x/src/Container/Container.php)
+- Type-hint `Cake\Container\ContainerInterface` in `Application::services()`. Register services
+  explicitly there when you need to bind an interface, supply a constructor value such as
+  configuration, or use a factory or shared instance.
   [Registering services](https://book.cakephp.org/6.x/development/dependency-injection.html#adding-services)
-  · [CakePHP 6 container](https://github.com/cakephp/cakephp/blob/6.x/src/Container/Container.php)
-- Resolve ORM Tables through the table locator. When injecting a Table into a service, bind it
-  explicitly to the locator-backed instance so it uses the application's table configuration.
+- Resolve ORM tables through the table locator. When a service depends on a specific alias, bind it
+  explicitly to the table the locator returns for that alias. To opt in to class-based table
+  injection with the built-in container, call `disableAutoWiring()` before registering delegates
+  in `Application::services()`, register `Cake\ORM\Locator\TableContainer` with `delegate()`, then
+  call `enableAutoWiring()`. This lets the locator resolve table classes before reflection.
+  [TableContainer](https://github.com/cakephp/cakephp/blob/6.x/src/ORM/Locator/TableContainer.php)
 
 ## Event listeners
 
