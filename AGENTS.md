@@ -124,6 +124,12 @@ public function view(string $id): void
   association cleanup. `updateAll()` and `deleteAll()` bypass the per-entity lifecycle.
   [Bulk updates](https://book.cakephp.org/6.x/orm/saving-data.html#bulk-updates) ·
   [Bulk deletes](https://book.cakephp.org/6.x/orm/deleting-data.html#bulk-deletes)
+- Prefer foreign key constraints for relationships between tables in the same database. For owned
+  `hasOne` and `hasMany` associations, set `dependent` to `true` to delete children during a parent
+  entity delete. Enable `cascadeCallbacks` when child delete callbacks need to run. Use a restrictive
+  foreign key delete action when cleanup must go through CakePHP. Use `ON DELETE CASCADE` when bulk
+  or direct SQL deletes should also remove children and the database can handle all cleanup.
+  [Cascade deletes](https://book.cakephp.org/6.x/orm/deleting-data.html#cascading-deletes)
 - Prefer PHP backed enums for string or integer columns with a fixed set of values, such as a
   status. Place them in `src/Model/Enum/` and use `setColumnType()` on the Table schema with
   `EnumType::from(ArticleStatus::class)`. Keep stored backing values stable and migrate existing
@@ -132,9 +138,8 @@ public function view(string $id): void
 - Prefer concrete typed entity properties for stable fields, including enum-backed fields. Update
   them via the entity API to preserve dirty tracking. For partial queries, select the fields callers
   need and account for fields that were omitted. [Concrete entity properties][entity-properties]
-- Add schema changes in `config/Migrations`. Include appropriate indexes, uniqueness constraints,
-  and foreign keys. Verify data migrations against representative existing data on the intended
-  database engine.
+- Add schema changes in `config/Migrations`. Include appropriate indexes and uniqueness constraints.
+  Verify data migrations against representative existing data on the intended database engine.
 - Once a migration has run in a shared environment, make further changes in a new migration. For
   destructive changes, document the deployment order for adding the replacement schema, backfilling
   data, switching the application over, and removing the old schema.
