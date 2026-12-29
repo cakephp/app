@@ -85,6 +85,22 @@ class PagesControllerTest extends TestCase
     }
 
     /**
+     * Test directory traversal protection with encoded /
+     *
+     * @return void
+     */
+    public function testDirectoryTraversalProtectionEncoded()
+    {
+        $this->get('/pages/..%2FLayout%2Fajax');
+        $this->assertResponseCode(403);
+        $this->assertResponseContains('Forbidden');
+
+        $this->get('/pages/..%2F%2Flayout%2Fajax');
+        $this->assertResponseCode(403);
+        $this->assertResponseContains('Forbidden');
+    }
+
+    /**
      * Test that CSRF protection is applied to page rendering.
      *
      * @return void
