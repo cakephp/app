@@ -48,8 +48,10 @@ class PagesController extends AppController
         if (!$path) {
             return $this->redirect('/');
         }
-        if (in_array('..', $path, true) || in_array('.', $path, true)) {
-            throw new ForbiddenException();
+        foreach ($path as $segment) {
+            if ($segment === '..' || $segment === '.' || str_contains($segment, '..')) {
+                throw new ForbiddenException();
+            }
         }
         $page = $subpage = null;
 
